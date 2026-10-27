@@ -64,7 +64,7 @@ export default function AboutClassicProfessional() {
   const solved = useCountUp(300, inView, 1200);
 
   return (
-    <section id="about" ref={ref} className="relative py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#071428]">
+    <section id="about" ref={ref} className="relative pt-8 sm:pt-10 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#071428]">
       <div className="max-w-7xl mx-auto">
         <motion.header initial={{ opacity: 0, y: 8 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }} className="text-center mb-12">
           <h2 className="text-4xl md:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white">About Me</h2>

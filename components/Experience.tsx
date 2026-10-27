@@ -79,7 +79,7 @@ export default function ExperienceModernProfessional() {
     <section
       id="experience"
       ref={ref}
-      className="relative py-24 px-4 sm:px-6 lg:px-8 overflow-hidden bg-[#f7f5f0] dark:bg-[#0b2545]"
+      className="relative pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden bg-[#f7f5f0] dark:bg-[#0b2545]"
     >
       {/* Decorative Background */}
       <div className="absolute inset-0 pointer-events-none -z-10">

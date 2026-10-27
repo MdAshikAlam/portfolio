@@ -185,7 +185,7 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={ref}
-      className="py-20 px-4 sm:px-6 lg:px-12 bg-white dark:bg-[#071428] relative overflow-hidden"
+      className="pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-12 bg-white dark:bg-[#071428] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
         <motion.header
@@ -194,10 +194,7 @@ export default function ContactSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="text-sm font-semibold text-[#6b4b00] dark:text-[#d6b85a] uppercase tracking-wider bg-white dark:bg-gray-900 px-4 py-1.5 rounded-full border border-gray-200 dark:border-gray-800">
-            Let&apos;s Connect
-          </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white mt-4">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white">
             Get In Touch
           </h2>
           <p className="mt-4 text-sm sm:text-base text-[#324a6b] dark:text-gray-300 max-w-2xl mx-auto">

@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { Layers, Database, Terminal, Wrench, Search, Code2 } from "lucide-react";
+import { Layers, Database, Terminal, Wrench, Search } from "lucide-react";
 
 const skillCategories = [
   {
@@ -99,7 +99,7 @@ export default function SkillsSection() {
     <section
       id="skills"
       ref={ref}
-      className="py-20 px-4 sm:px-6 lg:px-12 bg-[#f7f5f0] dark:bg-[#0b2545]"
+      className="pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-12 bg-[#f7f5f0] dark:bg-[#0b2545]"
       aria-labelledby="skills-heading"
     >
       <div className="max-w-7xl mx-auto">
@@ -110,12 +110,7 @@ export default function SkillsSection() {
           transition={{ duration: 0.6 }}
           className="flex flex-col items-center text-center mb-12"
         >
-          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 mb-4">
-            <Code2 className="w-4 h-4 text-[#0b2545] dark:text-[#d6b85a]" />
-            <span className="text-sm font-semibold text-[#0b2545] dark:text-gray-300 uppercase tracking-wide">
-              Expertise
-            </span>
-          </div>
+
           <h2
             id="skills-heading"
             className="text-3xl sm:text-4xl lg:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white"

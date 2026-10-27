@@ -40,7 +40,7 @@ export default function AchievementsSection() {
     <section
       id="achievements"
       ref={ref}
-      className="py-20 px-4 sm:px-6 lg:px-12 bg-[#f7f5f0] dark:bg-[#0b2545]"
+      className="pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-12 bg-[#f7f5f0] dark:bg-[#0b2545]"
     >
       <div className="max-w-7xl mx-auto">
         {/* Header */}
