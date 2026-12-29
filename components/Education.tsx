@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { GraduationCap, Calendar, Award } from "lucide-react";
+import SectionHeader from "./SectionHeader";
 
 const education = [
   {
@@ -11,7 +12,8 @@ const education = [
     period: "Sep 2023 – May 2025",
     percentage: "80%",
     honors: "First Class",
-    description: "Core subjects included Advanced Algorithms, Software Engineering, Database Management Systems, Computer Networks, and Web Technologies.",
+    description:
+      "Core subjects included Advanced Algorithms, Software Engineering, Database Management Systems, Computer Networks, and Web Technologies.",
   },
   {
     degree: "BCA (Bachelor of Computer Application)",
@@ -19,59 +21,78 @@ const education = [
     period: "July 2018 – Dec 2021",
     percentage: "66%",
     honors: "Academic Excellence",
-    description: "Covered fundamentals of Programming (C, Java), Data Structures, Operating Systems, Computer Organization, and Information Technology.",
+    description:
+      "Covered fundamentals of Programming (C, Java), Data Structures, Operating Systems, Computer Organization, and Information Technology.",
   },
 ];
 
-export default function EducationClassicProfessional() {
-  const ref = useRef(null);
+export default function Education() {
+  const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-120px" });
 
   return (
-    <section id="education" ref={ref} className="pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#071428]">
+    <section
+      id="education"
+      ref={ref}
+      className="pt-8 sm:pt-10 pb-14 sm:pb-16 px-5 sm:px-8 lg:px-12 bg-white dark:bg-[#09162d]"
+    >
       <div className="max-w-7xl mx-auto">
         <motion.header
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          transition={{ duration: 0.55 }}
+          className="mb-8 sm:mb-10"
         >
-          <h2 className="text-4xl md:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white tracking-tight">
-            Education
-          </h2>
-          <p className="mt-3 text-sm md:text-base text-[#324a6b] dark:text-gray-300 max-w-2xl mx-auto">
-            Academic credentials and achievements presented in a refined, classic style suitable for professional portfolios.
-          </p>
-          <hr className="mt-6 w-28 mx-auto border-t-2 border-[#d6b85a] opacity-90" />
+          <SectionHeader
+            title="Academic"
+            highlight="Education"
+            subtitle="Academic credentials and foundation in computer applications, algorithms, and software engineering."
+          />
         </motion.header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {education.map((e, idx) => (
             <motion.article
-              key={idx}
-              initial={{ opacity: 0, y: 10 }}
+              key={e.degree}
+              initial={{ opacity: 0, y: 14 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className="rounded-xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 p-8 shadow-sm hover:shadow-md transition transform-gpu hover:-translate-y-1"
+              className="rounded-3xl bg-[#fcfaf5] dark:bg-[#0d1d38] border border-[#ece5d8] dark:border-white/10 border-l-[4px] border-l-[#c9a24d] p-6 sm:p-8 shadow-[0_12px_34px_rgba(10,35,70,0.06)] hover:shadow-[0_18px_42px_rgba(10,35,70,0.1)] transition-all hover:-translate-y-1"
             >
-              <div className="flex items-start gap-5">
-                <div className="flex-none w-14 h-14 rounded-md bg-gradient-to-br from-[#0b2545] to-[#123a6b] flex items-center justify-center text-white shadow-md">
-                  <GraduationCap className="w-6 h-6" />
+              <div className="flex items-start gap-4 sm:gap-5">
+                <div className="flex-none w-12 h-12 rounded-full bg-[#0a2346] dark:bg-[#133566] flex items-center justify-center text-[#d6b85a] shadow-sm">
+                  <GraduationCap className="w-5 h-5" />
                 </div>
+
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-base sm:text-lg font-serif font-semibold text-[#0b2545] dark:text-white">{e.degree}</h3>
-                  <p className="text-sm text-[#324a6b] dark:text-gray-300 mt-1">{e.institution}</p>
-                  <div className="mt-3 flex items-center gap-2 text-sm text-[#6b7e94] dark:text-gray-400">
-                    <Calendar className="w-4 h-4" />
-                    <span>{e.period}</span>
+                  <h3 className="section-subheading text-lg sm:text-xl">
+                    {e.degree}
+                  </h3>
+                  <p className="text-sm font-semibold text-[#c59b45] dark:text-[#d6b85a] mt-1">
+                    {e.institution}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#4b5e77] dark:text-gray-400 font-medium">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-[#0a2346] dark:text-[#d6b85a]" />
+                      {e.period}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#faf4e6] dark:bg-[#0a2346] border border-[#e3d2ab] dark:border-[#c9a24d]/40 text-[#0a2346] dark:text-[#d6b85a] text-xs font-semibold">
+                      <Award className="w-3.5 h-3.5 text-[#c59b45]" />
+                      {e.honors}
+                    </span>
                   </div>
-                  <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#fff6e1] text-[#6b4b00] text-xs font-semibold border border-[#f0e2b8]">
-                    <Award className="w-4 h-4" /> {e.honors}
+
+                  <p className="mt-4 section-paragraph text-sm">
+                    {e.description}
+                  </p>
+
+                  <div className="mt-5 pt-4 border-t border-[#efe7d8] dark:border-white/10 inline-flex items-center gap-2 text-sm font-bold text-[#0a2346] dark:text-white">
+                    <span>Overall Percentage:</span>
+                    <span className="text-[#c59b45] dark:text-[#d6b85a]">
+                      {e.percentage}
+                    </span>
                   </div>
-                  <div className="mt-4 text-sm text-[#324a6b] dark:text-gray-300">
-                    <p>{e.description}</p>
-                  </div>
-                  <div className="mt-4 text-sm font-semibold text-[#0b2545] dark:text-white">Overall Percentage: {e.percentage}</div>
                 </div>
               </div>
             </motion.article>

@@ -98,11 +98,15 @@ export default function NavigationClassic() {
           <div className="flex items-center gap-3">
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#d6b85a]"
+              className="p-2 rounded-md bg-transparent focus:outline-none focus:ring-2 focus:ring-[#d6b85a]"
               aria-label="Toggle color theme"
             >
               {theme === "light" ? (
-                <Moon className="w-5 h-5 text-[#0b2545]" />
+                <Moon
+                  className={`w-5 h-5 transition-colors ${
+                    isScrolled ? "text-[#0b2545]" : "text-[#d6b85a]"
+                  }`}
+                />
               ) : (
                 <Sun className="w-5 h-5 text-[#d6b85a]" />
               )}

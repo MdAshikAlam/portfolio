@@ -6,137 +6,142 @@ import {
   Github,
   ExternalLink,
   ArrowRight,
-  ArrowUpRight,
+  CheckCircle2,
   X,
 } from "lucide-react";
-
-/**
- * Fixed: prevents category badge from overlapping title when image missing.
- * - tracks image load per project (imgLoaded map)
- * - shows absolute badge only when image is present
- * - shows inline badge when image missing
- * - keeps same navy + gold theme
- */
-
-const stripHtml = (str: string) => (str ? str.replace(/<[^>]*>?/gm, "") : "");
+import SectionHeader from "./SectionHeader";
 
 interface Project {
   id: string;
   title: string;
-  subtitle?: string;
+  subtitle: string;
   blurb: string;
-  description: string;
+  outcome: string;
+  problem: string;
+  solution: string;
+  highlights: string[];
   tech: string[];
   github?: string;
-  live: string;
+  live?: string;
   liveAdmin?: string;
   category: string;
+  badgeLabel: string;
   image: string;
   allowEmbed?: boolean;
+}
+
+function ProjectPreview({ project }: { project: Project }) {
+  if (project.allowEmbed && project.live) {
+    return (
+      <>
+        {/* Mobile: real website UI capture fitting 100% edge-to-edge without Chrome mobile OOPIF iframe shrinking */}
+        <img
+          src={project.image}
+          alt={`${project.title} real website UI`}
+          className="block md:hidden w-full h-full object-cover object-top"
+        />
+
+        {/* Tablet / Desktop: live interactive preview (unchanged) */}
+        <iframe
+          src={project.live}
+          title={`${project.title} Live Preview`}
+          className="hidden md:block w-full h-full border-none bg-white"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+        />
+      </>
+    );
+  }
+
+  return (
+    <img
+      src={project.image}
+      alt={`${project.title} preview`}
+      className="w-full h-full object-cover"
+    />
+  );
 }
 
 const PROJECTS: Project[] = [
   {
     id: "hidayara",
-    title: "<a href='https://hidayara.com/' target='_blank' rel='noreferrer' class='hover:text-[#d6b85a] transition-colors'>Hidayara — Home Tuition Marketplace & Admin Console</a>",
-    subtitle: "Full-Stack EdTech Infrastructure & Administrative Console (Next.js · Node.js · Express · MongoDB)",
+    title: "Hidayara - Home Tuition Marketplace & Admin Console",
+    subtitle: "Next.js · Node.js · Express · MongoDB",
     blurb:
-      "A high-impact home tuition marketplace connecting students with verified educators across India, backed by an intelligent matchmaking engine and an executive administrative management console.",
-    description:
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Problem:</strong> The private home tuition industry suffered from unverified tutor credentials, opaque agency commissions, fragmented parent communications, and lack of central administrative oversight.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Solution:</strong> Architected and built an end-to-end full-stack marketplace ecosystem with automated tutor-to-student matching, strict background verification pipelines, and an executive administration console.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Key Engineering Highlights:</strong><br/>" +
-      "• <strong>Administrative Control Center:</strong> Real-time dashboard for managing educator verification statuses, student inquiry allocations, demo trial bookings, and operational metrics.<br/>" +
-      "• <strong>Tutor Vetting & Moderation Pipeline:</strong> Government ID validation, academic degree verification, background screening, and automated profile lifecycle tracking.<br/>" +
-      "• <strong>Smart Neighborhood Matchmaking:</strong> Proximity-based recommendation engine matching students by grade (1–12 & competitive exams), academic board, and verified neighborhood tutors.<br/>" +
-      "• <strong>Zero Middleman Commission Model:</strong> Direct engagement structure supported by escrow-protected transaction records and transparent pricing calculators.<br/>" +
-      "• <strong>Enterprise Security & RBAC:</strong> JWT-based multi-role authentication, secure session handling, route middleware, and dark/light responsive interface architecture.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Impact:</strong> Successfully deployed to production, streamlining educator onboarding, cutting parent matching turnaround time, and providing centralized administrative management.",
+      "A full-stack home tuition marketplace that I founded and operate, connecting students with verified educators across India through proximity matchmaking and a centralized administrative console.",
+    outcome:
+      "Currently live in the market with 1,000+ active users, streamlining tutor verification and parent-to-tutor matching.",
+    problem:
+      "The private home tuition market lacked verified tutor credentials, transparent pricing, and centralized administrative tracking for inquiries and demo bookings.",
+    solution:
+      "Architected an end-to-end marketplace with automated proximity matchmaking, multi-stage educator vetting, and an executive admin control center.",
+    highlights: [
+      "Real-time admin console for verification status, inquiry allocations, demo trials, and operational metrics.",
+      "Tutor vetting pipeline covering government ID validation, academic degrees, and profile lifecycle tracking.",
+      "Neighborhood matchmaking by grade (1–12 & competitive exams), board, and verified local availability.",
+      "JWT-based multi-role RBAC authentication, route middleware, and responsive dark/light interface.",
+    ],
     tech: [
       "Next.js",
       "React.js",
       "Node.js",
       "Express.js",
       "MongoDB",
-      "Tailwind CSS",
       "TypeScript",
-      "RBAC Auth",
-      "JWT",
-      "Dashboard Analytics",
+      "Tailwind CSS",
+      "JWT Auth",
       "REST APIs",
     ],
     live: "https://hidayara.com/",
-    category: "Full-Stack",
-    image: "/Assets/Images/hidayara-preview.jpg",
+    category: "Personal Project · Owner",
+    badgeLabel: "Live · 1K+ Users",
+    image: "/Assets/Images/hidayara-real.png",
     allowEmbed: true,
   },
   {
     id: "book-doctor",
-    title: "<a href='https://book-doctor-appointment.vercel.app/' target='_blank' rel='noreferrer' class='hover:text-[#d6b85a] transition-colors'>BookMyDoctor</a>",
-    subtitle: "Doctor Appointment Platform for Clinics (Next.js · Node.js · MongoDB)",
+    title: "BookMyDoctor - Clinic Appointment Platform",
+    subtitle: "Next.js · Node.js · MongoDB · Twilio",
     blurb:
-      "A scalable, role-based medical booking aggregator allowing patients to discover regional healthcare providers, check real-time availability, and schedule visits.",
-    description:
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Problem:</strong> Independent clinics suffered from manual scheduling overhead, high booking drop-offs, and poor patient discoverability.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Solution:</strong> Engineered a full-stack MERN portal enabling multi-clinic onboarding, geospatial doctor search (\"near by me\"), and direct booking.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Features:</strong> Role-based access control (RBAC), Twilio SMS notifications, dynamic calendar scheduling, and an interactive admin dashboard.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Impact:</strong> Streamlined patient booking flows and decreased scheduling overhead for registered clinics by 40%.",
-    tech: ["Next.js", "React.js", "Node.js", "Express", "MongoDB", "JWT", "Twilio", "Geospatial Queries"],
+      "Role-based medical booking platform enabling patients to search nearby clinics, inspect real-time doctor schedules, and confirm appointments online.",
+    outcome:
+      "Decreased manual scheduling overhead for registered clinics by 40% with automated SMS alerts and real-time slot management.",
+    problem:
+      "Independent clinics relied on manual phone scheduling, causing missed reminders, double bookings, and low local patient discoverability.",
+    solution:
+      "Built a multi-clinic MERN portal with geospatial doctor search, dynamic slot availability, SMS confirmations, and a dedicated clinic admin console.",
+    highlights: [
+      "Geospatial proximity search ('near me') and specialty filtering across registered clinics.",
+      "Role-based access control (RBAC) for patients, doctors, and clinic administrators.",
+      "Automated Twilio SMS appointment confirmations and schedule reminder notifications.",
+      "Separate Admin Dashboard for doctor onboarding, slot management, and booking analytics.",
+    ],
+    tech: [
+      "Next.js",
+      "React.js",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "JWT",
+      "Twilio",
+      "Geospatial Queries",
+    ],
     github: "https://github.com/MdAshikAlam/Book_Doctor_Appointment",
     live: "https://book-doctor-appointment.vercel.app/",
     liveAdmin: "https://book-doctor-appointment-s3vk.vercel.app/",
-    category: "Full-Stack",
-    image: "/Assets/Images/book-doctor-preview.jpg",
+    category: "Personal Project",
+    badgeLabel: "Live App",
+    image: "/Assets/Images/book-doctor-real.png",
     allowEmbed: true,
-  },
-  {
-    id: "converiqo",
-    title: "<a href='https://converiqo.ai/' target='_blank' rel='noreferrer' class='hover:text-[#d6b85a] transition-colors'>Converiqo.ai</a>",
-    subtitle: "Enterprise AI Workflow & Integrations (Next.js · TypeScript)",
-    blurb:
-      "Enterprise workflow automation platform unifying lead generation, client self-service, and system integrations with high-performance SEO architecture.",
-    description:
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Problem:</strong> Modern enterprise operations required secure, low-latency deployment of AI components without compromising search discoverability.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Solution:</strong> Designed a fully responsive, type-safe Next.js platform optimized with semantic HTML and advanced structural meta-tag layouts.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Features:</strong> Strict SEO engineering (Open Graph, canonical URLs, structured JSON-LD schemas), zero-trust component rendering, and modular API integrations.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Impact:</strong> Boosted search ranking efficiency and achieved high Lighthouse performance scores across device sizes.",
-    tech: ["Next.js", "React.js", "TypeScript", "Tailwind CSS", "SEO Schemas", "Open Graph", "Responsive UI"],
-    live: "https://converiqo.ai/",
-    category: "Frontend",
-    image: "/Assets/Images/converiqo-preview.png",
-  },
-  {
-    id: "mobiloitte",
-    title: "<a href='https://www.mobiloitte.com/' target='_blank' rel='noreferrer' class='hover:text-[#d6b85a] transition-colors'>Mobiloitte Services</a>",
-    subtitle: "Production Next.js & Node.js services",
-    blurb:
-      "Enterprise-grade service portal modules, secure cloud interfaces, and digital solutions engineered for scale.",
-    description:
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Problem:</strong> Delivering digital transformation initiatives across global clients required unified, secure web architectures.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Solution:</strong> Developed frontend components, dynamic sitemaps, and secure RESTful APIs to support global platforms.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Features:</strong> Micro-frontend integrations, secure token management, cloud deployment configs, and modular page builders.<br/><br/>" +
-      "<strong class='text-[#0b2545] dark:text-[#d6b85a] block mb-1'>Impact:</strong> Standardized UI templates across multiple systems, improving engineering turnaround time for new features.",
-    tech: ["Next.js", "React.js", "Node.js", "Express.js", "MongoDB", "SEO Architecture", "REST APIs"],
-    live: "https://www.mobiloitte.com/",
-    category: "Full-Stack",
-    image: "/Assets/Images/mobiloitte-preview.png",
   },
 ];
 
-export default function ProjectsProfessionalCards() {
-  const ref = useRef(null);
+export default function Projects() {
+  const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-120px" });
-
-  const [filter, setFilter] = useState("All");
   const [modal, setModal] = useState<Project | null>(null);
 
-  // map of projectId -> boolean (true = image loaded, false = failed)
-  const [imgLoaded, setImgLoaded] = useState<Record<string, boolean>>({});
-
-  const categories = ["All", ...Array.from(new Set(PROJECTS.map((p) => p.category)))];
-  const visible = PROJECTS.filter((p) => filter === "All" || p.category === filter);
-
-  // close on ESC
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setModal(null);
@@ -145,299 +150,292 @@ export default function ProjectsProfessionalCards() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // image handlers
-  const handleImageLoad = (id: string) => {
-    setImgLoaded((s) => ({ ...s, [id]: true }));
-  };
-  const handleImageError = (id: string) => {
-    setImgLoaded((s) => ({ ...s, [id]: false }));
-  };
-
   return (
     <section
       id="projects"
       ref={ref}
-      className="relative pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-12 bg-white dark:bg-[#071428] overflow-hidden"
+      className="relative pt-8 sm:pt-10 pb-14 sm:pb-16 px-5 sm:px-8 lg:px-12 bg-white dark:bg-[#09162d] overflow-hidden"
       aria-labelledby="projects-heading"
     >
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-8">
-          <div>
-
-
-            <h2 id="projects-heading" className="text-3xl sm:text-4xl lg:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white">
-              Projects & Featured Work
-            </h2>
-            <p className="mt-2 text-sm text-[#324a6b] dark:text-gray-300 max-w-2xl">
-              Concise project highlights with clear outcomes, technologies, and links to code and demos.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="inline-flex rounded-xl p-1 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 shadow-sm">
-              {categories.map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setFilter(c)}
-                  className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all ${filter === c ? "bg-[#0b2545] dark:bg-[#d6b85a] text-white dark:text-[#0b2545] shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"}`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* ── Hero-Matching Decorative Background ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute -top-24 right-0 w-[560px] h-[560px] rounded-full opacity-60 dark:opacity-15"
+          style={{
+            background: "radial-gradient(circle, rgba(246,236,216,0.75) 0%, transparent 70%)",
+          }}
+        />
+        <div className="hidden sm:grid absolute top-12 right-8 grid-cols-6 gap-2.5 opacity-30 dark:opacity-20">
+          {Array.from({ length: 24 }).map((_, idx) => (
+            <span key={idx} className="w-1 h-1 rounded-full bg-[#c9a24d]" />
+          ))}
         </div>
+        <div
+          className="hidden lg:block absolute -bottom-32 -left-32 w-80 h-80 rounded-full opacity-[0.06] dark:opacity-[0.12]"
+          style={{ background: "linear-gradient(135deg, #0a2346 0%, #c9a24d 100%)" }}
+        />
+      </div>
 
-        {/* Featured */}
-        {visible[0] && (
-          <motion.article
-            initial={{ opacity: 0, y: 18 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            className="relative rounded-2xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-md mb-8"
-            aria-roledescription="Featured project"
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-              {/* website embed / image */}
-              <div className="w-full h-80 lg:h-[400px] relative overflow-hidden rounded-t-2xl lg:rounded-l-2xl lg:rounded-tr-none border-b lg:border-b-0 lg:border-r border-gray-100 dark:border-gray-800">
-                {visible[0].allowEmbed && visible[0].live && visible[0].live !== "#" ? (
-                  <iframe
-                    src={visible[0].live}
-                    title={`${stripHtml(visible[0].title)} Live Preview`}
-                    className="w-full h-full border-none bg-white"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                  />
-                ) : (
-                  <img
-                    src={visible[0].image}
-                    alt={`${stripHtml(visible[0].title)} preview`}
-                    className="w-full h-full object-cover"
-                    onLoad={() => handleImageLoad(visible[0].id)}
-                    onError={() => handleImageError(visible[0].id)}
-                  />
-                )}
-                {/* Show absolute badge */}
-                <div className="absolute left-6 bottom-6 pointer-events-none z-10">
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fffaf0] text-[#6b4b00] border border-[#f1e8cf] text-xs font-semibold shadow-sm">
-                    {visible[0].category}
-                  </span>
-                </div>
-              </div>
-
-              {/* content */}
-              <div className="p-8">
-                {/* If image missing, show inline badge so nothing overlaps */}
-                {imgLoaded[visible[0].id] === false && (
-                  <div className="mb-3">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fffaf0] text-[#6b4b00] border border-[#f1e8cf] text-xs font-semibold">
-                      {visible[0].category}
-                    </span>
-                  </div>
-                )}
-
-                <h3 className="text-2xl lg:text-3xl font-serif font-extrabold text-[#0b2545] dark:text-white" dangerouslySetInnerHTML={{ __html: visible[0].title }} />
-                {visible[0].subtitle && (
-                  <p className="mt-1 text-sm text-[#6b7e94] dark:text-gray-400 font-medium">{visible[0].subtitle}</p>
-                )}
-                <p className="mt-4 text-[#324a6b] dark:text-gray-300 text-lg" dangerouslySetInnerHTML={{ __html: visible[0].blurb }} />
-
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  {visible[0].github && visible[0].github !== "" && (
-                    <a href={visible[0].github} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-3 px-6 h-12 rounded-full btn-split-window font-semibold shadow-sm">
-                      <Github className="w-5 h-5" />
-                      <span>GitHub Repo</span>
-                    </a>
-                  )}
-
-                   {visible[0].live && visible[0].live !== "#" && (
-                    <a href={visible[0].live} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-3 px-6 h-12 rounded-full btn-split-window font-semibold shadow-sm">
-                      <span>View Live App</span>
-                      <ExternalLink className="w-5 h-5" />
-                    </a>
-                  )}
-
-                  {visible[0].liveAdmin && visible[0].liveAdmin !== "#" && (
-                    <a href={visible[0].liveAdmin} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-3 px-6 h-12 rounded-full btn-split-window font-semibold shadow-sm">
-                      <span>Admin Dashboard</span>
-                      <ExternalLink className="w-5 h-5" />
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setModal(visible[0])}
-                    className="inline-flex items-center justify-center gap-2 px-6 h-12 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0b2545] dark:text-white font-semibold transition-colors shadow-sm cursor-pointer"
-                  >
-                    <span>Project Details</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {visible[0].tech.map((t: string) => (
-                    <span
-                      key={t}
-                      className="text-xs px-3 py-1 rounded-md font-mono font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.article>
-        )}
-
-        {/* Enterprise Projects Header */}
-        {visible.length > 1 && (
-          <div className="pt-10 pb-6 mb-8 border-t border-slate-200/80 dark:border-slate-800">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-              <div>
-
-                <h3 className="text-2xl sm:text-3xl font-serif font-extrabold text-[#0b2545] dark:text-white tracking-tight">
-                  More Enterprise Projects
-                </h3>
-                <p className="mt-1 text-sm text-[#324a6b] dark:text-slate-300 max-w-xl">
-                  Production-grade applications, clinical aggregators, and enterprise AI integrations engineered for high reliability and scale.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-mono">
-                  {visible.slice(1).length} {visible.slice(1).length === 1 ? "System" : "Systems"}
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* ── Section Header ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.55 }}
+          className="mb-8 sm:mb-10"
+        >
+          <SectionHeader
+            id="projects-heading"
+            align="left"
+            title="Projects &"
+            highlight="Featured Work"
+            subtitle={
+              <>
+                These are my personal projects - including{" "}
+                <span className="font-semibold text-[#0a2346] dark:text-white">
+                  Hidayara
                 </span>
-              </div>
-            </div>
-          </div>
-        )}
+                , which I founded and currently operate in the market with{" "}
+                <span className="font-semibold text-[#c59b45] dark:text-[#d6b85a]">
+                  1,000+ users
+                </span>
+                . Alongside these independent builds, I have also contributed to multiple production enterprise projects during my company tenure.
+              </>
+            }
+          />
+        </motion.div>
 
-        {/* Enterprise Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {visible.slice(1).map((p, i) => (
+        {/* ── Horizontal Featured Project Cards ── */}
+        <div className="space-y-8">
+          {PROJECTS.map((p, i) => (
             <motion.article
               key={p.id}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="group relative flex flex-col rounded-2xl bg-white dark:bg-[#0c1a2e] border border-slate-200/90 dark:border-slate-800/90 shadow-[0_4px_20px_-4px_rgba(11,37,69,0.06)] hover:shadow-[0_20px_40px_-12px_rgba(11,37,69,0.18)] dark:hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-1.5 overflow-hidden"
-              role="listitem"
+              transition={{ duration: 0.55, delay: i * 0.1 }}
+              className="group relative rounded-3xl overflow-hidden
+                bg-[#fcfaf5] dark:bg-[#0d1d38]/95
+                border border-[#ece5d8] dark:border-white/10 border-l-[4px] border-l-[#c9a24d]
+                shadow-[0_14px_40px_rgba(10,35,70,0.07)] hover:shadow-[0_22px_50px_rgba(10,35,70,0.13)]
+                transition-all duration-300"
             >
-              {/* Top Accent line on hover */}
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#0b2545] dark:via-[#d6b85a] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none" />
-
-              {/* Media banner */}
-              <div className="relative w-full h-48 overflow-hidden bg-slate-100 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800/80">
-                {p.allowEmbed && p.live && p.live !== "#" ? (
-                  <iframe
-                    src={p.live}
-                    title={`${stripHtml(p.title)} Live Preview`}
-                    className="w-full h-full border-none bg-white"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                  />
-                ) : (
-                  <img
-                    src={p.image}
-                    alt={`${stripHtml(p.title)} preview`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    onLoad={() => handleImageLoad(p.id)}
-                    onError={() => handleImageError(p.id)}
-                  />
-                )}
-
-                {/* Subtle scrim gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
-
-                {/* Top Badges */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md bg-white/95 dark:bg-slate-900/90 text-[#0b2545] dark:text-[#d6b85a] border border-white/40 dark:border-slate-700/60 shadow-sm">
-                    {p.category}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md bg-black/60 text-white border border-white/20 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Production</span>
-                  </span>
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                {/* Left: Live Embed / Preview Banner */}
+                <div className="lg:col-span-6 relative aspect-[16/10] sm:aspect-auto sm:h-64 md:h-80 lg:h-auto lg:min-h-[390px] overflow-hidden bg-[#082042] border-b lg:border-b-0 lg:border-r border-[#ece5d8] dark:border-white/10">
+                  <ProjectPreview project={p} />
                 </div>
-              </div>
 
-              {/* Card Content */}
-              <div className="p-6 flex flex-col flex-1">
-                {/* Title and Subtitle */}
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <h4
-                      className="text-xl font-serif font-bold text-[#0b2545] dark:text-white group-hover:text-[#123a6b] dark:group-hover:text-[#d6b85a] transition-colors leading-snug"
-                      dangerouslySetInnerHTML={{ __html: p.title }}
-                    />
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#0b2545] dark:group-hover:text-[#d6b85a] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 mt-1" />
-                  </div>
+                {/* Right: Card Body */}
+                <div className="lg:col-span-6 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#0a2346] text-[#d6b85a] border border-[#c9a24d]/40 text-xs font-semibold">
+                        {p.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/10 text-[#0a2346] dark:text-gray-100 border border-[#ece5d8] dark:border-white/15 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        {p.badgeLabel}
+                      </span>
+                    </div>
 
-                  {p.subtitle && (
-                    <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <h3 className="section-subheading text-xl sm:text-2xl">
+                      {p.live ? (
+                        <a
+                          href={p.live}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="hover:text-[#c59b45] dark:hover:text-[#d6b85a] transition-colors"
+                        >
+                          {p.title}
+                        </a>
+                      ) : (
+                        p.title
+                      )}
+                    </h3>
+                    <p className="mt-1 text-xs sm:text-sm font-semibold text-[#c59b45] dark:text-[#d6b85a]">
                       {p.subtitle}
                     </p>
-                  )}
+                    <p className="mt-3.5 section-paragraph">{p.blurb}</p>
 
-                  <p
-                    className="mt-3 text-sm text-[#324a6b] dark:text-slate-300 leading-relaxed line-clamp-3"
-                    dangerouslySetInnerHTML={{ __html: p.blurb }}
-                  />
+                    {/* Outcome Callout */}
+                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-[#faf4e6] dark:bg-[#0a2346]/60 border border-[#eadfc8] dark:border-[#c9a24d]/25 px-4 py-3">
+                      <CheckCircle2 className="w-4 h-4 text-[#c59b45] dark:text-[#d6b85a] flex-shrink-0 mt-0.5" />
+                      <p className="text-xs sm:text-sm font-medium text-[#0a2346] dark:text-gray-200 leading-relaxed">
+                        <span className="font-bold">Outcome:</span> {p.outcome}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
+                    {/* Tech Chips */}
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {p.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="text-xs px-3 py-1 rounded-full font-medium bg-[#f8f4ea] dark:bg-white/5 text-[#0a2346] dark:text-gray-200 border border-[#eadfc8] dark:border-white/10"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="pt-5 border-t border-[#efe7d8] dark:border-white/10 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
+                      {p.live && (
+                        <a
+                          href={p.live}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 h-10 rounded-full
+                            bg-[#0a2346] hover:bg-[#123564] text-white font-semibold text-xs sm:text-sm
+                            shadow-[0_8px_20px_rgba(10,35,70,0.2)] transition-colors whitespace-nowrap"
+                        >
+                          <span>View Live App</span>
+                          <ExternalLink className="w-3.5 h-3.5 text-[#d6b85a]" />
+                        </a>
+                      )}
+
+                      {p.liveAdmin && (
+                        <a
+                          href={p.liveAdmin}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-full
+                            bg-[#faf4e6] hover:bg-[#f2e7cc] dark:bg-[#0a2346]
+                            border border-[#e3d2ab] dark:border-[#c9a24d]/40
+                            text-[#0a2346] dark:text-[#d6b85a] font-semibold text-xs sm:text-sm transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Admin</span>
+                        </a>
+                      )}
+
+                      {p.github && (
+                        <a
+                          href={p.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-full
+                            bg-white hover:bg-[#faf7f0] dark:bg-white/5 dark:hover:bg-white/10
+                            border border-[#0a2346] dark:border-[#d6b85a]/60
+                            text-[#0a2346] dark:text-white font-semibold text-xs sm:text-sm transition-colors"
+                        >
+                          <Github className="w-3.5 h-3.5" />
+                          <span>Code</span>
+                        </a>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => setModal(p)}
+                        className="sm:ml-auto inline-flex items-center justify-center gap-1 px-4 h-10 rounded-full
+                          bg-[#f5efe2] hover:bg-[#ece2cd] dark:bg-white/10 dark:hover:bg-white/15
+                          text-[#0a2346] dark:text-[#d6b85a] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                      >
+                        <span>Details</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Project Details Modal ── */}
+      {modal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${modal.title} details`}
+        >
+          <div className="absolute inset-0 bg-[#041126]/60 backdrop-blur-sm" onClick={() => setModal(null)} />
+
+          <motion.div
+            initial={{ scale: 0.98, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.18 }}
+            className="relative z-10 max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-3xl border border-[#ece5d8] dark:border-white/10 bg-[#fcfaf5] dark:bg-[#0d1d38] shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-4 p-6 border-b border-[#ece5d8] dark:border-white/10 sticky top-0 bg-[#fcfaf5]/95 dark:bg-[#0d1d38]/95 backdrop-blur z-20">
+              <div>
+                <h3 className="section-subheading text-xl sm:text-2xl">{modal.title}</h3>
+                <p className="mt-1 text-xs sm:text-sm font-semibold text-[#c59b45] dark:text-[#d6b85a]">
+                  {modal.category} • {modal.subtitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModal(null)}
+                aria-label="Close modal"
+                className="p-2 rounded-full text-[#0a2346] dark:text-white hover:bg-[#efe7d8] dark:hover:bg-white/10 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="w-full h-56 md:h-80 relative overflow-hidden rounded-2xl border border-[#ece5d8] dark:border-white/10 bg-[#082042]">
+                <ProjectPreview project={modal} />
+              </div>
+
+              <div className="flex flex-col justify-between space-y-4">
+                <div className="space-y-3 section-paragraph text-sm">
+                  <div>
+                    <span className="font-bold text-[#0a2346] dark:text-[#d6b85a] block">Problem</span>
+                    <p>{modal.problem}</p>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#0a2346] dark:text-[#d6b85a] block">Solution</span>
+                    <p>{modal.solution}</p>
+                  </div>
+                  <div>
+                    <span className="font-bold text-[#0a2346] dark:text-[#d6b85a] block">Key Highlights</span>
+                    <ul className="list-disc pl-5 space-y-1 mt-1">
+                      {modal.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-[#faf4e6] dark:bg-[#0a2346]/70 border border-[#eadfc8] dark:border-[#c9a24d]/25 px-3.5 py-2.5 text-[#0a2346] dark:text-gray-200">
+                    <span className="font-bold text-[#c59b45] dark:text-[#d6b85a]">Outcome: </span>
+                    {modal.outcome}
+                  </div>
                 </div>
 
-                {/* Tech Chips */}
-                <div className="mt-5 flex flex-wrap gap-1.5">
-                  {p.tech.slice(0, 5).map((t: string) => (
-                    <span
-                      key={t}
-                      className="text-xs px-2.5 py-1 rounded-md font-mono font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                  {p.tech.length > 5 && (
-                    <span className="text-xs px-2 py-1 rounded-md font-mono font-medium bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800">
-                      +{p.tech.length - 5}
-                    </span>
-                  )}
-                </div>
-
-                {/* Bottom Action CTAs */}
-                <div className="mt-auto pt-6 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {p.live && p.live !== "#" && (
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-[#ece5d8] dark:border-white/10">
+                    {modal.live && (
                       <a
-                        href={p.live}
+                        href={modal.live}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0b2545] hover:bg-[#123a6b] dark:bg-[#d6b85a] dark:hover:bg-[#e2c76f] text-white dark:text-[#0b2545] text-xs font-bold shadow-sm transition-all hover:scale-[1.02]"
+                        className="inline-flex items-center gap-2 px-5 h-10 rounded-full bg-[#0a2346] hover:bg-[#123564] text-white text-xs font-semibold shadow-sm transition-colors"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5 text-[#d6b85a]" />
                         <span>Live App</span>
                       </a>
                     )}
-
-                    {p.liveAdmin && p.liveAdmin !== "#" && (
+                    {modal.liveAdmin && (
                       <a
-                        href={p.liveAdmin}
+                        href={modal.liveAdmin}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 text-xs font-semibold transition-all hover:scale-[1.02]"
+                        className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white dark:bg-white/5 border border-[#0a2346] dark:border-[#d6b85a]/60 text-[#0a2346] dark:text-white text-xs font-semibold transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Admin</span>
+                        <span>Admin Console</span>
                       </a>
                     )}
-
-                    {p.github && p.github !== "" && (
+                    {modal.github && (
                       <a
-                        href={p.github}
+                        href={modal.github}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-all border border-slate-200/80 dark:border-slate-700/80 hover:scale-[1.02]"
+                        className="inline-flex items-center gap-2 px-4 h-10 rounded-full bg-white dark:bg-white/5 border border-[#0a2346] dark:border-[#d6b85a]/60 text-[#0a2346] dark:text-white text-xs font-semibold transition-colors"
                       >
                         <Github className="w-3.5 h-3.5" />
                         <span>Code</span>
@@ -445,84 +443,16 @@ export default function ProjectsProfessionalCards() {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setModal(p)}
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-[#0b2545] hover:text-[#123a6b] dark:text-[#d6b85a] dark:hover:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-all cursor-pointer"
-                  >
-                    <span>Details</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-
-        {/* placeholder if no extra cards for filter */}
-        {visible.slice(1).length === 0 && (
-          <div className="p-8 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-[#6b7e94] dark:text-slate-400">
-            Showing all projects matching &quot;{filter}&quot;. Explore other categories above to see more enterprise work.
-          </div>
-        )}
-
-      </div>
-
-      {/* Modal */}
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={`${stripHtml(modal.title)} details`}>
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setModal(null)} />
-
-          <motion.div initial={{ scale: 0.98, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.18 }} className="relative z-10 max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-2xl">
-            <div className="flex items-start justify-between gap-4 p-6 border-b border-gray-100 dark:border-gray-800 sticky top-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur z-20">
-              <div>
-                <h3 className="text-xl font-serif font-bold text-[#0b2545] dark:text-white" dangerouslySetInnerHTML={{ __html: modal.title }} />
-                <p className="mt-1 text-sm text-[#6b7e94] dark:text-gray-400">{modal.category} • {modal.tech.join(" • ")}</p>
-              </div>
-              <button onClick={() => setModal(null)} aria-label="Close modal" className="p-2 rounded-lg text-[#0b2545] dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="w-full h-64 md:h-80 relative overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800 bg-slate-50 dark:bg-slate-950">
-                {modal.allowEmbed && modal.live && modal.live !== "#" ? (
-                  <iframe
-                    src={modal.live}
-                    title={`${stripHtml(modal.title)} Live Preview`}
-                    className="w-full h-full border-none bg-white"
-                    loading="lazy"
-                    sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                  />
-                ) : (
-                  <img src={modal.image} alt={`${stripHtml(modal.title)} screenshot`} className="w-full h-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
-                )}
-              </div>
-              <div className="flex flex-col justify-between">
-                <div className="text-[#324a6b] dark:text-gray-300 leading-relaxed text-sm pr-1" dangerouslySetInnerHTML={{ __html: modal.description }} />
-
-                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center gap-3">
-                  {modal.github && modal.github !== "" && (
-                    <a href={modal.github} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-full btn-split-window text-xs font-semibold shadow-sm">
-                      <Github className="w-4 h-4" /> Code
-                    </a>
-                  )}
-                  {modal.live && modal.live !== "#" && (
-                    <a href={modal.live} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-full btn-split-window text-xs font-semibold shadow-sm">
-                      <ExternalLink className="w-4 h-4" /> Live App
-                    </a>
-                  )}
-                  {modal.liveAdmin && modal.liveAdmin !== "#" && (
-                    <a href={modal.liveAdmin} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-full btn-split-window text-xs font-semibold shadow-sm">
-                      <ExternalLink className="w-4 h-4" /> Admin Console
-                    </a>
-                  )}
-                </div>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {modal.tech.map((t: string) => (
-                    <span key={t} className="text-xs px-2.5 py-1 rounded-md bg-[#fffaf0] dark:bg-slate-800 text-[#6b4b00] dark:text-amber-300 border border-[#f1e2b8] dark:border-slate-700">{t}</span>
-                  ))}
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {modal.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="text-xs px-2.5 py-1 rounded-full bg-[#f8f4ea] dark:bg-white/5 text-[#0a2346] dark:text-gray-200 border border-[#eadfc8] dark:border-white/10"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

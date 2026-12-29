@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useInView } from "framer-motion";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import {
   Mail,
   Phone,
@@ -18,9 +17,10 @@ import {
   Loader2,
   Check,
 } from "lucide-react";
+import SectionHeader from "./SectionHeader";
 
-export default function ContactSection() {
-  const ref = useRef(null);
+export default function Contact() {
+  const ref = useRef<HTMLElement | null>(null);
   const inView = useInView(ref, { once: true, margin: "-120px" });
 
   const [formData, setFormData] = useState({
@@ -31,7 +31,7 @@ export default function ContactSection() {
     message: "",
   });
 
-  const [status, setStatus] = useState<null | "idle" | "sending" | "sent" | "error" >("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [errors, setErrors] = useState({
     name: "",
@@ -96,13 +96,9 @@ export default function ContactSection() {
     const newErrors = { ...errors };
 
     if (name === "name") {
-      if (!value.trim()) {
-        newErrors.name = "Please enter your name";
-      } else if (value.trim().length < 2) {
-        newErrors.name = "Name must be at least 2 characters";
-      } else {
-        newErrors.name = "";
-      }
+      if (!value.trim()) newErrors.name = "Please enter your name";
+      else if (value.trim().length < 2) newErrors.name = "Name must be at least 2 characters";
+      else newErrors.name = "";
     }
 
     if (name === "email") {
@@ -114,11 +110,9 @@ export default function ContactSection() {
     }
 
     if (name === "roleOpportunity") {
-      if (!value.trim()) {
-        newErrors.roleOpportunity = "Please specify the role, position, or opportunity";
-      } else {
-        newErrors.roleOpportunity = "";
-      }
+      newErrors.roleOpportunity = value.trim()
+        ? ""
+        : "Please specify the role, position, or opportunity";
     }
 
     if (name === "message") {
@@ -146,13 +140,16 @@ export default function ContactSection() {
     setErrorMessage("");
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -167,9 +164,14 @@ export default function ContactSection() {
         roleOpportunity: "",
         message: "",
       });
-    } catch (err: any) {
-      console.error("Error sending contact email:", err);
-      setErrorMessage(err.message || "Failed to send. Please try again later.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error && err.name === "AbortError"
+          ? "Request timed out. Please try again."
+          : err instanceof Error
+          ? err.message
+          : "Failed to send. Please try again later.";
+      setErrorMessage(message);
       setStatus("error");
     }
   };
@@ -181,106 +183,105 @@ export default function ContactSection() {
     "MERN / Next.js Consultations",
   ];
 
+  const inputClass =
+    "w-full pl-10 pr-4 py-2.5 rounded-xl border bg-white dark:bg-[#081226] text-[#0a2346] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm";
+
   return (
     <section
       id="contact"
       ref={ref}
-      className="pt-10 sm:pt-12 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-12 bg-white dark:bg-[#071428] relative overflow-hidden"
+      className="pt-8 sm:pt-10 pb-14 sm:pb-16 px-5 sm:px-8 lg:px-12 bg-white dark:bg-[#09162d] relative overflow-hidden"
     >
       <div className="max-w-7xl mx-auto">
         <motion.header
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.55 }}
+          className="mb-8 sm:mb-10"
         >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-extrabold text-[#0b2545] dark:text-white">
-            Get In Touch
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-[#324a6b] dark:text-gray-300 max-w-2xl mx-auto">
-            I’m open to full-time opportunities, freelance collaborations, and impactful engineering projects.
-          </p>
-          <hr className="mt-6 w-24 mx-auto border-t-2 border-[#d6b85a] opacity-90" />
+          <SectionHeader
+            title="Get In"
+            highlight="Touch"
+            subtitle="I’m open to full-time opportunities, freelance collaborations, and impactful engineering projects."
+          />
         </motion.header>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Contact Information & Availability Sidebar */}
+          {/* Contact Information Sidebar */}
           <motion.aside
             initial={{ opacity: 0, x: -12 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800/80 p-8 shadow-md flex flex-col justify-between"
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="lg:col-span-5 rounded-3xl bg-[#fcfaf5] dark:bg-[#0d1d38] border border-[#ece5d8] dark:border-white/10 border-l-[4px] border-l-[#c9a24d] p-7 sm:p-8 shadow-[0_14px_36px_rgba(10,35,70,0.06)] flex flex-col justify-between"
           >
             <div>
-              <h3 className="text-2xl font-serif font-bold text-[#0b2545] dark:text-white mb-2">
+              <h3 className="section-subheading text-2xl mb-1.5">
                 Connect With Me
               </h3>
-              <p className="text-sm text-[#51627a] dark:text-gray-300 mb-6">
+              <p className="section-paragraph text-sm mb-5">
                 Fill out the form or reach out directly via email or phone.
               </p>
 
-              {/* Directly replies indicator */}
-              <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#fffaf0] dark:bg-[#07243a] border border-[#f1e2b8] dark:border-[#083043] text-sm font-medium text-[#6b4b00] dark:text-[#d6b85a] mb-8">
-                <span>📩 Usually replies within 24 hours</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#faf4e6] dark:bg-[#0a2346] border border-[#e3d2ab] dark:border-[#c9a24d]/40 text-xs font-semibold text-[#0a2346] dark:text-[#d6b85a] mb-7">
+                <span>Usually replies within 24 hours</span>
               </div>
 
-              {/* Direct Details */}
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-4 text-[#324a6b] dark:text-gray-300 text-sm">
-                  <div className="w-10 h-10 rounded-full bg-[#f1efe9] dark:bg-gray-800 flex items-center justify-center text-[#0b2545] dark:text-white shrink-0">
+              <div className="space-y-4 mb-7">
+                <div className="flex items-center gap-3.5 text-sm text-[#2b3d54] dark:text-gray-200">
+                  <div className="w-10 h-10 rounded-full bg-[#0a2346] flex items-center justify-center text-[#d6b85a] shrink-0 shadow-sm">
                     <Phone className="w-4 h-4" />
                   </div>
-                  <span className="font-semibold">+91 89694 11974</span>
+                  <a href="tel:+918969411974" className="font-semibold hover:text-[#c59b45] transition-colors">
+                    +91 89694 11974
+                  </a>
                 </div>
-                <div className="flex items-center gap-4 text-[#324a6b] dark:text-gray-300 text-sm">
-                  <div className="w-10 h-10 rounded-full bg-[#f1efe9] dark:bg-gray-800 flex items-center justify-center text-[#0b2545] dark:text-white shrink-0">
+                <div className="flex items-center gap-3.5 text-sm text-[#2b3d54] dark:text-gray-200">
+                  <div className="w-10 h-10 rounded-full bg-[#0a2346] flex items-center justify-center text-[#d6b85a] shrink-0 shadow-sm">
                     <Mail className="w-4 h-4" />
                   </div>
                   <a
                     href="mailto:mdashikalam05@gmail.com"
-                    className="font-semibold underline hover:text-[#d6b85a] transition-colors"
+                    className="font-semibold hover:text-[#c59b45] transition-colors"
                   >
                     mdashikalam05@gmail.com
                   </a>
                 </div>
               </div>
 
-              {/* Availability Panel */}
-              <div className="border-t border-gray-100 dark:border-gray-800 pt-6 mb-8">
-                <h4 className="text-sm font-semibold uppercase tracking-wider text-[#0b2545] dark:text-white mb-4">
+              <div className="border-t border-[#efe7d8] dark:border-white/10 pt-6 mb-7">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#0a2346] dark:text-[#d6b85a] mb-4">
                   Currently Available For:
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {availabilityList.map((item) => (
                     <div
                       key={item}
-                      className="flex items-center gap-2 text-sm text-[#324a6b] dark:text-gray-300"
+                      className="flex items-center gap-2 text-xs sm:text-sm text-[#2b3d54] dark:text-gray-300"
                     >
-                      <div className="w-5 h-5 rounded-full bg-[#fffaf0] dark:bg-[#07243a] border border-[#f1e2b8] dark:border-[#083043] flex items-center justify-center shrink-0">
-                        <Check className="w-3 h-3 text-[#6b4b00] dark:text-[#d6b85a]" />
+                      <div className="w-5 h-5 rounded-full bg-[#faf4e6] dark:bg-[#0a2346] border border-[#e3d2ab] dark:border-[#c9a24d]/40 flex items-center justify-center shrink-0">
+                        <Check className="w-3 h-3 text-[#c59b45] dark:text-[#d6b85a]" />
                       </div>
-                      <span className="font-medium text-xs sm:text-sm">{item}</span>
+                      <span className="font-medium">{item}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Quick Links */}
-            <div className="border-t border-gray-100 dark:border-gray-800 pt-6 flex flex-wrap gap-3">
+            <div className="border-t border-[#efe7d8] dark:border-white/10 pt-6 flex flex-wrap gap-3">
               <a
                 href="https://www.linkedin.com/in/mohammadashikalam/"
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 h-12 rounded-full btn-split-window text-sm font-semibold shadow-sm"
+                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 h-11 rounded-full bg-[#0a2346] hover:bg-[#123564] text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
               >
-                <Linkedin className="w-4 h-4" /> LinkedIn
+                <Linkedin className="w-4 h-4 text-[#d6b85a]" /> LinkedIn
               </a>
               <a
                 href="https://github.com/MdAshikAlam/"
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 h-12 rounded-full btn-split-window text-sm font-semibold shadow-sm"
+                className="flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-4 h-11 rounded-full bg-white hover:bg-[#faf7f0] dark:bg-white/5 border border-[#0a2346] dark:border-[#d6b85a]/60 text-[#0a2346] dark:text-white text-xs sm:text-sm font-semibold transition-colors"
               >
                 <Github className="w-4 h-4" /> GitHub
               </a>
@@ -291,8 +292,8 @@ export default function ContactSection() {
           <motion.div
             initial={{ opacity: 0, x: 12 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="lg:col-span-7 rounded-2xl bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800/80 p-8 shadow-md relative overflow-hidden"
+            transition={{ duration: 0.55, delay: 0.12 }}
+            className="lg:col-span-7 rounded-3xl bg-[#fcfaf5] dark:bg-[#0d1d38] border border-[#ece5d8] dark:border-white/10 p-7 sm:p-8 shadow-[0_14px_36px_rgba(10,35,70,0.06)] relative overflow-hidden"
           >
             <AnimatePresence mode="wait">
               {status === "sent" ? (
@@ -303,21 +304,22 @@ export default function ContactSection() {
                   exit={{ opacity: 0, scale: 0.95 }}
                   className="flex flex-col items-center justify-center text-center py-12 px-4"
                 >
-                  <div className="w-16 h-16 rounded-full bg-[#e8f5e9] dark:bg-green-950/40 flex items-center justify-center mb-6">
-                    <CheckCircle2 className="w-10 h-10 text-green-600 dark:text-green-400" />
+                  <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center mb-6">
+                    <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <h3 className="text-2xl font-serif font-bold text-[#0b2545] dark:text-white">
+                  <h3 className="section-subheading text-2xl">
                     Thank you for reaching out!
                   </h3>
-                  <p className="mt-3 text-sm sm:text-base text-[#324a6b] dark:text-gray-300 max-w-md">
+                  <p className="mt-3 section-paragraph max-w-md">
                     I’ve received your message and will get back to you as soon as possible.
                   </p>
-                  <div className="mt-4 text-sm text-[#6b4b00] dark:text-[#d6b85a] font-medium bg-[#fffaf0] dark:bg-gray-950 border border-[#f1e2b8] dark:border-gray-800/80 px-4 py-2 rounded-lg">
-                    ✅ Message Sent Successfully
+                  <div className="mt-4 text-sm text-[#0a2346] dark:text-[#d6b85a] font-semibold bg-[#faf4e6] dark:bg-[#0a2346] border border-[#e3d2ab] dark:border-[#c9a24d]/40 px-4 py-2 rounded-full">
+                    Message Sent Successfully
                   </div>
                   <button
+                    type="button"
                     onClick={() => setStatus("idle")}
-                    className="mt-8 px-6 py-2.5 rounded-lg bg-[#0b2545] text-white font-semibold text-sm shadow hover:opacity-95 transition"
+                    className="mt-8 px-6 h-11 rounded-full bg-[#0a2346] hover:bg-[#123564] text-white font-semibold text-sm shadow transition-colors"
                   >
                     Send Another Message
                   </button>
@@ -332,16 +334,12 @@ export default function ContactSection() {
                   className="space-y-5"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Full Name */}
                     <div>
-                      <label
-                        htmlFor="name"
-                        className="block text-sm font-semibold text-[#0b2545] dark:text-white mb-2"
-                      >
+                      <label htmlFor="name" className="block text-sm font-semibold text-[#0a2346] dark:text-white mb-2">
                         Full Name <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#c59b45]">
                           <User className="w-4 h-4" />
                         </div>
                         <input
@@ -354,26 +352,18 @@ export default function ContactSection() {
                           onChange={handleChange}
                           onBlur={handleBlur}
                           maxLength={50}
-                          className={`w-full pl-10 pr-4 py-2.5 rounded-xl border ${
-                            errors.name ? "border-red-400" : "border-gray-200 dark:border-gray-700"
-                          } bg-white dark:bg-gray-950 text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm`}
+                          className={`${inputClass} ${errors.name ? "border-red-400" : "border-[#e5decb] dark:border-white/15"}`}
                         />
                       </div>
-                      {errors.name && (
-                        <div className="text-xs text-red-500 mt-1">{errors.name}</div>
-                      )}
+                      {errors.name && <div className="text-xs text-red-500 mt-1">{errors.name}</div>}
                     </div>
 
-                    {/* Email Address */}
                     <div>
-                      <label
-                        htmlFor="email"
-                        className="block text-sm font-semibold text-[#0b2545] dark:text-white mb-2"
-                      >
+                      <label htmlFor="email" className="block text-sm font-semibold text-[#0a2346] dark:text-white mb-2">
                         Email Address <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#c59b45]">
                           <Mail className="w-4 h-4" />
                         </div>
                         <input
@@ -386,28 +376,20 @@ export default function ContactSection() {
                           onChange={handleChange}
                           onBlur={handleBlur}
                           maxLength={100}
-                          className={`w-full pl-10 pr-4 py-2.5 rounded-xl border ${
-                            errors.email ? "border-red-400" : "border-gray-200 dark:border-gray-700"
-                          } bg-white dark:bg-gray-950 text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm`}
+                          className={`${inputClass} ${errors.email ? "border-red-400" : "border-[#e5decb] dark:border-white/15"}`}
                         />
                       </div>
-                      {errors.email && (
-                        <div className="text-xs text-red-500 mt-1">{errors.email}</div>
-                      )}
+                      {errors.email && <div className="text-xs text-red-500 mt-1">{errors.email}</div>}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Company / Organization */}
                     <div>
-                      <label
-                        htmlFor="company"
-                        className="block text-sm font-semibold text-[#0b2545] dark:text-white mb-2"
-                      >
+                      <label htmlFor="company" className="block text-sm font-semibold text-[#0a2346] dark:text-white mb-2">
                         Company / Organization (Optional)
                       </label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#c59b45]">
                           <Building className="w-4 h-4" />
                         </div>
                         <input
@@ -418,21 +400,17 @@ export default function ContactSection() {
                           value={formData.company}
                           onChange={handleChange}
                           maxLength={100}
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm"
+                          className={`${inputClass} border-[#e5decb] dark:border-white/15`}
                         />
                       </div>
                     </div>
 
-                    {/* Role / Opportunity */}
                     <div>
-                      <label
-                        htmlFor="roleOpportunity"
-                        className="block text-sm font-semibold text-[#0b2545] dark:text-white mb-2"
-                      >
+                      <label htmlFor="roleOpportunity" className="block text-sm font-semibold text-[#0a2346] dark:text-white mb-2">
                         Role / Opportunity <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 dark:text-gray-500">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#c59b45]">
                           <Briefcase className="w-4 h-4" />
                         </div>
                         <input
@@ -440,16 +418,12 @@ export default function ContactSection() {
                           name="roleOpportunity"
                           id="roleOpportunity"
                           required
-                          placeholder="e.g. Senior Full-Stack Engineer"
+                          placeholder="e.g. Full-Stack Engineer"
                           value={formData.roleOpportunity}
                           onChange={handleChange}
                           onBlur={handleBlur}
                           maxLength={100}
-                          className={`w-full pl-10 pr-4 py-2.5 rounded-xl border ${
-                            errors.roleOpportunity
-                              ? "border-red-400"
-                              : "border-gray-200 dark:border-gray-700"
-                          } bg-white dark:bg-gray-950 text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm`}
+                          className={`${inputClass} ${errors.roleOpportunity ? "border-red-400" : "border-[#e5decb] dark:border-white/15"}`}
                         />
                       </div>
                       {errors.roleOpportunity && (
@@ -458,16 +432,12 @@ export default function ContactSection() {
                     </div>
                   </div>
 
-                  {/* Message */}
                   <div>
-                    <label
-                      htmlFor="message"
-                      className="block text-sm font-semibold text-[#0b2545] dark:text-white mb-2"
-                    >
+                    <label htmlFor="message" className="block text-sm font-semibold text-[#0a2346] dark:text-white mb-2">
                       Message <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <div className="absolute top-3 left-0 pl-3 flex items-start pointer-events-none text-gray-400 dark:text-gray-500">
+                      <div className="absolute top-3 left-0 pl-3 flex items-start pointer-events-none text-[#c59b45]">
                         <MessageSquare className="w-4 h-4" />
                       </div>
                       <textarea
@@ -482,32 +452,32 @@ export default function ContactSection() {
                         autoCapitalize="sentences"
                         maxLength={1000}
                         className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
-                          errors.message ? "border-red-400" : "border-gray-200 dark:border-gray-700"
-                        } bg-white dark:bg-gray-950 text-[#0b2545] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm resize-none`}
+                          errors.message ? "border-red-400" : "border-[#e5decb] dark:border-white/15"
+                        } bg-white dark:bg-[#081226] text-[#0a2346] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#d6b85a] transition-all text-sm resize-none`}
                       />
                     </div>
-                    {errors.message && (
-                      <div className="text-xs text-red-500 mt-1">{errors.message}</div>
-                    )}
+                    {errors.message && <div className="text-xs text-red-500 mt-1">{errors.message}</div>}
                   </div>
 
-                  {/* Submit Button */}
                   <div className="pt-2">
                     <motion.button
                       type="submit"
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
                       disabled={status === "sending" || !isFormValid}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 h-12 rounded-full btn-split-window font-semibold shadow disabled:opacity-50 disabled:pointer-events-none min-w-[160px]"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 h-12 rounded-full
+                        bg-[#0a2346] hover:bg-[#123564] text-white font-semibold text-sm
+                        shadow-[0_10px_24px_rgba(10,35,70,0.2)] transition-colors
+                        disabled:opacity-50 disabled:pointer-events-none min-w-[175px]"
                     >
                       {status === "sending" ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin text-[#d6b85a]" />
                           <span>Sending...</span>
                         </>
                       ) : (
                         <>
-                          <Send className="w-4 h-4" />
+                          <Send className="w-4 h-4 text-[#d6b85a]" />
                           <span>Send Message</span>
                         </>
                       )}

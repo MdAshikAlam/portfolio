@@ -1,440 +1,566 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { Github, Linkedin, Mail, Phone, ArrowDown, MapPin, Briefcase } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  MapPin,
+  GraduationCap,
+  Briefcase,
+  Code2,
+  Folder,
+  Trophy,
+  Rocket,
+  ArrowRight,
+  Download,
+} from "lucide-react";
 
 /* ─── Data ─────────────────────────────────────────────── */
 
-const roles = [
-  "Full-Stack Engineer",
-  "React.js · Next.js · Node.js",
-  "Healthcare Tech Builder",
-  "Enterprise App Developer",
-];
-
-const techStack = ["Next.js", "React.js", "TypeScript", "Node.js", "MongoDB", "Tailwind CSS"];
-
 const stats = [
-  { label: "Experience", value: "1+ Years", desc: "Production-grade dev" },
-  { label: "Projects", value: "10+", desc: "Built & deployed" },
-  { label: "LeetCode", value: "300+", desc: "DSA problems solved" },
+  {
+    value: "2+",
+    label: "Years\nExperience",
+    Icon: Code2,
+    accent: true,
+  },
+  {
+    value: "10+",
+    label: "Projects\nCompleted",
+    Icon: Folder,
+    accent: false,
+  },
+  {
+    value: "300+",
+    label: "LeetCode\nProblems Solved",
+    Icon: Trophy,
+    accent: false,
+  },
 ];
 
-/* ─── Floating Orb ─────────────────────────────────────── */
-function Orb({
-  size,
-  color,
-  top,
-  left,
-  duration = 9,
-  delay = 0,
-}: {
-  size: string;
-  color: string;
-  top: string;
-  left: string;
-  duration?: number;
-  delay?: number;
-}) {
+/* ─── Custom Brand / Badge SVGs ────────────────────────── */
+
+function LaurelTrophyIcon() {
   return (
-    <motion.div
-      className={`absolute rounded-full blur-3xl pointer-events-none ${size} ${color}`}
-      style={{ top, left }}
-      animate={{ scale: [1, 1.25, 1], x: [0, 25, 0], y: [0, -18, 0] }}
-      transition={{ repeat: Infinity, duration, delay, ease: "easeInOut" }}
-    />
+    <svg viewBox="0 0 48 48" className="w-9 h-9" fill="none" aria-hidden="true">
+      {/* Left laurel */}
+      <path
+        d="M14 38C8.5 33 6.5 25 8.5 17M14 38C11.5 34.5 10.5 31 11 27.5M10 31.5C8 29 7.5 26 8.5 23M8.8 25C7.5 22.5 7.8 19.5 9.5 17.5"
+        stroke="#c59b45"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Right laurel */}
+      <path
+        d="M34 38C39.5 33 41.5 25 39.5 17M34 38C36.5 34.5 37.5 31 37 27.5M38 31.5C40 29 40.5 26 39.5 23M39.2 25C40.5 22.5 40.2 19.5 38.5 17.5"
+        stroke="#c59b45"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+      {/* Trophy cup */}
+      <path
+        d="M17.5 13H30.5V20.5C30.5 24.3 27.6 27.2 24 27.2C20.4 27.2 17.5 24.3 17.5 20.5V13Z"
+        fill="#d6b85a"
+        stroke="#b58b35"
+        strokeWidth="1.5"
+      />
+      {/* Handles */}
+      <path
+        d="M17.5 15H14.8C14 15 13.5 15.8 13.7 16.7C14.1 18.9 15.5 20.6 17.5 21"
+        stroke="#b58b35"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M30.5 15H33.2C34 15 34.5 15.8 34.3 16.7C33.9 18.9 32.5 20.6 30.5 21"
+        stroke="#b58b35"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+      {/* Stem & base */}
+      <path d="M24 27.2V32.5" stroke="#b58b35" strokeWidth="2.4" strokeLinecap="round" />
+      <rect x="18.5" y="32.5" width="11" height="3.2" rx="1.6" fill="#c59b45" />
+    </svg>
   );
 }
 
-/* ─── Typewriter ────────────────────────────────────────── */
-function useTypewriter(items: string[], reduce: boolean | null) {
-  const [typed, setTyped] = useState("");
-  const [index, setIndex] = useState(0);
-  const charRef = useRef(0);
+function LeetCodeBadgeIcon() {
+  return (
+    <svg viewBox="0 0 36 36" className="w-8 h-8" fill="none" aria-hidden="true">
+      <path
+        d="M21.8 6.8L11.6 16.9C9.8 18.7 9.8 21.6 11.6 23.4L16.3 28.1C18.1 29.9 21 29.9 22.8 28.1L25.4 25.5"
+        stroke="#1e293b"
+        className="dark:stroke-gray-200"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16.5 11.9L21.6 6.8"
+        stroke="#FFA116"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17.2 20.2H27.2"
+        stroke="#FFA116"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
-  useEffect(() => {
-    if (reduce) { setTyped(items[0]); return; }
-    let timer: ReturnType<typeof setTimeout>;
-    const current = items[index];
+function TechStackIcons() {
+  return (
+    <div className="flex items-center justify-center gap-5 sm:gap-6">
+      {/* React */}
+      <span title="React.js" className="transition-transform hover:-translate-y-0.5">
+        <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-label="React.js">
+          <circle cx="16" cy="16" r="2.6" fill="#61DAFB" />
+          <ellipse cx="16" cy="16" rx="12.5" ry="4.8" stroke="#61DAFB" strokeWidth="1.6" />
+          <ellipse
+            cx="16"
+            cy="16"
+            rx="12.5"
+            ry="4.8"
+            transform="rotate(60 16 16)"
+            stroke="#61DAFB"
+            strokeWidth="1.6"
+          />
+          <ellipse
+            cx="16"
+            cy="16"
+            rx="12.5"
+            ry="4.8"
+            transform="rotate(120 16 16)"
+            stroke="#61DAFB"
+            strokeWidth="1.6"
+          />
+        </svg>
+      </span>
 
-    const type = () => {
-      if (charRef.current <= current.length) {
-        setTyped(current.slice(0, charRef.current++));
-        timer = setTimeout(type, 48);
-      } else {
-        timer = setTimeout(erase, 1100);
-      }
-    };
-    const erase = () => {
-      if (charRef.current >= 0) {
-        setTyped(current.slice(0, Math.max(0, charRef.current--)));
-        timer = setTimeout(erase, 26);
-      } else {
-        setIndex((p) => (p + 1) % items.length);
-        charRef.current = 0;
-        timer = setTimeout(type, 300);
-      }
-    };
+      {/* Next.js */}
+      <span title="Next.js" className="transition-transform hover:-translate-y-0.5">
+        <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-label="Next.js">
+          <circle cx="16" cy="16" r="13" fill="#111827" className="dark:fill-white" />
+          <path
+            d="M11.5 21.5V10.5L22.5 23.2"
+            stroke="#ffffff"
+            className="dark:stroke-[#0b2545]"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M20.5 10.5V17.5"
+            stroke="#ffffff"
+            className="dark:stroke-[#0b2545]"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
 
-    timer = setTimeout(type, 400);
-    return () => clearTimeout(timer);
-  }, [index, reduce, items]);
+      {/* Node.js */}
+      <span title="Node.js" className="transition-transform hover:-translate-y-0.5">
+        <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-label="Node.js">
+          <path
+            d="M16 3.5L27 9.8V22.2L16 28.5L5 22.2V9.8L16 3.5Z"
+            stroke="#5FA04E"
+            strokeWidth="2"
+            fill="#5FA04E"
+            fillOpacity="0.12"
+          />
+          <text
+            x="16"
+            y="19"
+            textAnchor="middle"
+            fontSize="9"
+            fontWeight="800"
+            fill="#43853D"
+            fontFamily="sans-serif"
+          >
+            JS
+          </text>
+        </svg>
+      </span>
 
-  return typed;
+      {/* MongoDB */}
+      <span title="MongoDB" className="transition-transform hover:-translate-y-0.5">
+        <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-label="MongoDB">
+          <path
+            d="M16 4C16 4 22.5 10.4 22.5 17.5C22.5 22.6 18.8 25.8 16.6 27.1L16 29L15.4 27.1C13.2 25.8 9.5 22.6 9.5 17.5C9.5 10.4 16 4 16 4Z"
+            fill="#47A248"
+          />
+          <path d="M16 7.5V27" stroke="#A6D99C" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      </span>
+
+      {/* JavaScript */}
+      <span title="JavaScript" className="transition-transform hover:-translate-y-0.5">
+        <svg viewBox="0 0 32 32" className="w-8 h-8" fill="none" aria-label="JavaScript">
+          <rect x="4" y="4" width="24" height="24" rx="4" fill="#F7DF1E" />
+          <text
+            x="18.5"
+            y="23.5"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="800"
+            fill="#111827"
+            fontFamily="sans-serif"
+          >
+            JS
+          </text>
+        </svg>
+      </span>
+    </div>
+  );
 }
 
 /* ─── Main Component ────────────────────────────────────── */
+
 export default function Hero() {
-  const reduce = useReducedMotion();
-  const typed = useTypewriter(roles, reduce);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   const containerVariants = {
     hidden: {},
-    show: { transition: { staggerChildren: 0.12 } },
+    show: { transition: { staggerChildren: 0.09 } },
   };
   const fadeUp = {
-    hidden: { opacity: 0, y: 28 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: "easeOut" } },
+    hidden: { opacity: 0, y: 22 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: "easeOut" } },
   };
   const fadeRight = {
-    hidden: { opacity: 0, x: 32 },
-    show: { opacity: 1, x: 0, transition: { duration: 0.7, ease: "easeOut" } },
+    hidden: { opacity: 0, x: 28 },
+    show: { opacity: 1, x: 0, transition: { duration: 0.65, ease: "easeOut" } },
   };
 
   return (
     <header
       id="home"
-      className="relative min-h-screen flex items-center overflow-hidden
-        bg-[#f5f3ee] dark:bg-[#060e1e]"
+      className="relative min-h-screen flex items-center overflow-hidden bg-[#fcfaf5] dark:bg-[#060e1e]"
     >
-      {/* ── Background layer ── */}
-      <div className="absolute inset-0 pointer-events-none">
-        {/* Dot grid */}
+      {/* ── Decorative Background Layer ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Soft warm radial lighting on light canvas */}
         <div
-          className="absolute inset-0 opacity-[0.04] dark:opacity-[0.06]"
+          className="absolute -top-24 -left-24 w-[640px] h-[640px] rounded-full opacity-70 dark:opacity-15"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, #0b2545 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
+            background: "radial-gradient(circle, rgba(246,236,216,0.75) 0%, transparent 70%)",
           }}
         />
-        {/* Orbs */}
-        <Orb size="w-[520px] h-[520px]" color="bg-blue-400/20 dark:bg-blue-500/15" top="-8%" left="-10%" duration={11} />
-        <Orb size="w-[420px] h-[420px]" color="bg-amber-400/15 dark:bg-amber-500/10" top="50%" left="60%" duration={9} delay={2} />
-        <Orb size="w-[300px] h-[300px]" color="bg-cyan-400/10 dark:bg-cyan-500/10" top="70%" left="10%" duration={13} delay={4} />
-        {/* Radial vignette */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#f5f3ee]/60 dark:to-[#060e1e]/60" />
+
+        {/* Top-left subtle dot grid */}
+        <div className="absolute top-20 left-5 sm:left-10 grid grid-cols-7 gap-2.5 opacity-35 dark:opacity-20">
+          {Array.from({ length: 28 }).map((_, idx) => (
+            <span key={idx} className="w-1 h-1 rounded-full bg-[#c9a24d]" />
+          ))}
+        </div>
+
+        {/* Sweeping organic wave & gold accent curves on the right */}
+        <svg
+          viewBox="0 0 1440 840"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-0 w-full h-full"
+        >
+          <defs>
+            <linearGradient id="heroNavyWave" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#0e305f" />
+              <stop offset="55%" stopColor="#082042" />
+              <stop offset="100%" stopColor="#05142b" />
+            </linearGradient>
+            <linearGradient id="heroCreamWave" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f6efe1" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#efe4cf" stopOpacity="0.35" />
+            </linearGradient>
+          </defs>
+
+          {/* Soft cream inner arc */}
+          <path
+            d="M790 0 C745 210, 775 430, 825 600 C855 700, 815 790, 760 840 L1440 840 L1440 0 Z"
+            fill="url(#heroCreamWave)"
+            className="dark:opacity-10"
+          />
+
+          {/* Thin gold accent sweep */}
+          <path
+            d="M1215 0 C1120 130, 1085 330, 1140 500 C1180 625, 1080 760, 910 840"
+            fill="none"
+            stroke="#d6b85a"
+            strokeWidth="1.6"
+            strokeOpacity="0.6"
+          />
+
+          {/* Deep navy sweeping wave on the right */}
+          <path
+            d="M1230 0 C1130 140, 1120 330, 1190 480 C1255 620, 1125 745, 965 840 L1440 840 L1440 0 Z"
+            fill="url(#heroNavyWave)"
+          />
+        </svg>
+
+        {/* Subtle navy corner wave on mobile/tablet */}
+        <div
+          className="lg:hidden absolute -bottom-24 -right-24 w-72 h-72 rounded-full opacity-90"
+          style={{
+            background: "linear-gradient(135deg, #0e305f 0%, #05142b 100%)",
+          }}
+        />
       </div>
 
-      {/* ── Content ── */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-6 lg:px-12 pt-24 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      {/* ── Main Content ── */}
+      <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-8 lg:px-12 pt-20 pb-12 lg:py-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-6 items-center">
 
-          {/* ── LEFT ── */}
+          {/* ── LEFT COLUMN ── */}
           <motion.div
             className="lg:col-span-7"
             variants={containerVariants}
             initial="hidden"
             animate={mounted ? "show" : "hidden"}
           >
-
-            {/* Greeting */}
-            <motion.p variants={fadeUp} className="text-sm font-semibold tracking-widest uppercase text-[#6b7e94] dark:text-gray-400 mb-3">
-              Full-Stack Engineer
-            </motion.p>
-
-            {/* Name */}
-            <motion.h1 variants={fadeUp} className="text-5xl md:text-6xl lg:text-7xl font-serif font-extrabold leading-[1.05] text-[#0b2545] dark:text-white mb-2">
-              Md{" "}
-              <span className="relative inline-block">
-                <span className="relative z-10 bg-gradient-to-r from-[#0b2545] via-[#1a4a8a] to-[#d6b85a] dark:from-white dark:via-[#a8c8ff] dark:to-[#d6b85a] bg-clip-text text-transparent">
-                  Ashik Alam
-                </span>
-                <motion.span
-                  className="absolute -bottom-1 left-0 h-[3px] bg-gradient-to-r from-[#0b2545] to-[#d6b85a] rounded-full"
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ duration: 0.9, delay: 0.7, ease: "easeOut" }}
-                />
+            {/* Headline */}
+            <motion.h1
+              variants={fadeUp}
+              className="font-serif font-extrabold text-[2.35rem] sm:text-5xl lg:text-[3.45rem] xl:text-[3.85rem] leading-[1.08] tracking-tight text-[#0a2346] dark:text-white"
+            >
+              Hi, I&apos;m Md Ashik{" "}
+              <span className="relative inline-block text-[#c59b45] dark:text-[#d6b85a]">
+                Alam
+                <svg
+                  viewBox="0 0 180 14"
+                  fill="none"
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 left-0 w-full h-3 overflow-visible"
+                >
+                  <path
+                    d="M2 10C52 3 122 2 178 8"
+                    stroke="#d6b85a"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </span>
             </motion.h1>
 
-            <motion.h2 variants={fadeUp} className="text-xl md:text-2xl font-serif font-bold text-[#324a6b] dark:text-gray-200 mt-2 mb-4">
-              Building Scalable Modern Web Applications
+            {/* Subtitle */}
+            <motion.h2
+              variants={fadeUp}
+              className="mt-2.5 text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-[#0e2748] dark:text-gray-100 tracking-tight"
+            >
+              Full-Stack Software Engineer
             </motion.h2>
 
-            {/* Role location row */}
-            <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 mt-3 mb-5 text-sm text-[#6b7e94] dark:text-gray-400">
-              <span className="flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5" />
-                Mobiloitte Technologies
-              </span>
-              <span className="hidden sm:block w-px h-4 bg-gray-300 dark:bg-gray-700" />
-              <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5" />
-                New Delhi, India
-              </span>
-            </motion.div>
-
-            {/* Typewriter */}
-            <motion.div variants={fadeUp} className="flex items-center gap-3 mb-6">
-              <span className="w-5 h-5 rounded-sm bg-gradient-to-br from-[#0b2545] to-[#d6b85a] flex-none" />
-              <div className="text-xl md:text-2xl font-semibold text-[#0b2545] dark:text-gray-100 flex items-center">
-                <span aria-live="polite">{typed}</span>
-                <motion.span
-                  className="ml-1 inline-block w-[2px] h-6 bg-[#d6b85a] rounded-full"
-                  animate={{ opacity: [1, 0, 1] }}
-                  transition={{ repeat: Infinity, duration: 0.9 }}
-                />
-              </div>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p variants={fadeUp} className="text-base md:text-lg text-[#324a6b] dark:text-gray-300 max-w-xl leading-relaxed mb-8">
-              Full-stack developer specializing in Next.js, React.js, Node.js, and MongoDB with hands-on experience building production-grade healthcare and enterprise applications at Mobiloitte Technologies.
-              <br /><br />
-              Focused on scalable systems, responsive user experiences, REST APIs, SEO optimization, and modern full-stack architectures.
+            {/* Bio */}
+            <motion.p
+              variants={fadeUp}
+              className="mt-4 section-paragraph max-w-[560px]"
+            >
+              I&apos;m a Full-Stack Developer with a passion for building scalable,
+              modern web applications using Next.js, React.js, Node.js and MongoDB.
+              I love solving real-world problems and turning ideas into impactful products.
             </motion.p>
 
-            {/* Stats */}
-            <motion.div variants={fadeUp} className="flex flex-wrap gap-6 mb-8">
-              {stats.map((s, i) => (
-                <div key={i} className="flex flex-col">
-                  <span className="text-3xl font-extrabold text-[#0b2545] dark:text-white leading-none">{s.value}</span>
-                  <span className="text-xs font-semibold text-[#6b7e94] dark:text-gray-400 mt-0.5 uppercase tracking-wide">{s.label}</span>
-                  <span className="text-xs text-[#6b7e94] dark:text-gray-500">{s.desc}</span>
+            {/* Meta Info Row */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm font-medium text-[#1b314d] dark:text-gray-300"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#0a2346] dark:text-[#d6b85a]" />
+                New Delhi, India
+              </span>
+              <span className="hidden sm:inline-block w-px h-4 bg-gray-300 dark:bg-gray-700" />
+              <span className="inline-flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-[#0a2346] dark:text-[#d6b85a]" />
+                MCA – BVICAM
+              </span>
+              <span className="hidden sm:inline-block w-px h-4 bg-gray-300 dark:bg-gray-700" />
+              <span className="inline-flex items-center gap-1.5">
+                <Briefcase className="w-4 h-4 text-[#0a2346] dark:text-[#d6b85a]" />
+                Available for Opportunities
+              </span>
+            </motion.div>
+
+            {/* 3 Stat Cards */}
+            <motion.div
+              variants={fadeUp}
+              className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 max-w-[610px]"
+            >
+              {stats.map(({ value, label, Icon, accent }) => (
+                <div
+                  key={label}
+                  className={`relative rounded-2xl bg-white/95 dark:bg-[#0d1d38]/90 border border-[#ece5d8] dark:border-white/10
+                    shadow-[0_10px_28px_rgba(10,35,70,0.06)] px-4 py-3.5 flex items-center gap-3.5
+                    ${accent ? "border-l-[3px] border-l-[#c9a24d]" : ""}`}
+                >
+                  <div className="w-11 h-11 rounded-full bg-[#0a2346] dark:bg-[#133566] flex items-center justify-center flex-shrink-0 text-[#d6b85a] shadow-sm">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[1.45rem] font-extrabold text-[#0a2346] dark:text-white leading-none">
+                      {value}
+                    </div>
+                    <div className="text-[11.5px] font-medium text-[#4b5e77] dark:text-gray-400 leading-tight mt-1 whitespace-pre-line">
+                      {label}
+                    </div>
+                  </div>
                 </div>
               ))}
             </motion.div>
 
             {/* CTA Buttons */}
-            <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-8">
+            <motion.div variants={fadeUp} className="mt-7 flex flex-wrap items-center gap-4">
               <motion.a
                 href="#projects"
-                whileHover={{ scale: 1.04, boxShadow: "0 0 24px rgba(11,37,69,0.3)" }}
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center gap-2.5 px-6 h-12 rounded-full btn-split-window font-semibold text-sm shadow-lg"
+                className="inline-flex items-center justify-center gap-2.5 px-7 h-12 rounded-full
+                  bg-[#0a2346] hover:bg-[#123564] text-white font-semibold text-sm
+                  shadow-[0_12px_26px_rgba(10,35,70,0.22)] transition-colors"
               >
-                View Projects
+                <Rocket className="w-4 h-4 text-[#d6b85a]" />
+                <span>View Projects</span>
+                <ArrowRight className="w-4 h-4 text-[#d6b85a]" />
               </motion.a>
 
               <motion.a
-                href="https://raw.githubusercontent.com/MdAshikAlam/my-resume-/main/Ashik_Resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                whileHover={{ scale: 1.04 }}
+                href="/Ashik_Resume.pdf"
+                download="Ashik_Resume.pdf"
+                whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center gap-2.5 px-6 h-12 rounded-full btn-split-window font-semibold text-sm shadow-sm"
+                className="inline-flex items-center justify-center gap-2.5 px-7 h-12 rounded-full
+                  bg-white/90 hover:bg-white dark:bg-white/5 dark:hover:bg-white/10
+                  border border-[#0a2346] dark:border-[#d6b85a]/60
+                  text-[#0a2346] dark:text-white font-semibold text-sm shadow-sm transition-colors"
               >
-                Download Resume
+                <Download className="w-4 h-4" />
+                <span>Download Resume</span>
               </motion.a>
-
-              <motion.a
-                href="#contact"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center justify-center gap-2.5 px-6 h-12 rounded-full btn-split-window font-semibold text-sm shadow-sm"
-              >
-                Contact Me
-              </motion.a>
-            </motion.div>
-
-            {/* Tech Stack */}
-            <motion.div variants={fadeUp} className="flex flex-wrap gap-2">
-              {techStack.map((tech, i) => (
-                <motion.span
-                  key={tech}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 + i * 0.07, duration: 0.4 }}
-                  whileHover={{ y: -3, boxShadow: "0 6px 20px rgba(11,37,69,0.12)" }}
-                  className="px-3 py-1.5 rounded-full text-xs font-semibold cursor-default
-                    bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10
-                    text-[#0b2545] dark:text-gray-200 shadow-sm backdrop-blur transition-all"
-                >
-                  {tech}
-                </motion.span>
-              ))}
             </motion.div>
           </motion.div>
 
-          {/* ── RIGHT - Profile Card ── */}
+          {/* ── RIGHT COLUMN - Portrait Showcase ── */}
           <motion.div
             className="lg:col-span-5 flex justify-center lg:justify-end"
             variants={fadeRight}
             initial="hidden"
             animate={mounted ? "show" : "hidden"}
           >
-            <div className="relative w-full max-w-[340px]">
-              {/* Glow ring behind card */}
-              <motion.div
-                className="absolute inset-0 rounded-3xl bg-gradient-to-br from-[#0b2545]/30 via-[#1a4a8a]/20 to-[#d6b85a]/20 blur-2xl"
-                animate={{ opacity: [0.5, 0.8, 0.5] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+            <div className="relative w-full max-w-[360px] sm:max-w-[395px] pt-10">
+              {/* Warm golden aura behind portrait */}
+              <div
+                className="absolute right-0 top-14 w-64 h-64 rounded-full blur-3xl opacity-35 pointer-events-none"
+                style={{
+                  background: "radial-gradient(circle, rgba(214,184,90,0.55) 0%, transparent 70%)",
+                }}
               />
 
-              {/* Card */}
-              <div className="relative rounded-3xl overflow-hidden
-                bg-white/80 dark:bg-white/[0.04] backdrop-blur-xl
-                border border-white/60 dark:border-white/10
-                shadow-2xl dark:shadow-[0_0_60px_rgba(11,37,69,0.5)]">
-
-                {/* Card header gradient band */}
-                <div className="h-28 bg-gradient-to-br from-[#0b2545] via-[#123a6b] to-[#1a4a8a] relative overflow-hidden">
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-[#d6b85a]/20 to-transparent"
-                    animate={{ x: ["-100%", "100%"] }}
-                    transition={{ repeat: Infinity, duration: 3.5, ease: "linear", repeatDelay: 2 }}
+              {/* Portrait Frame + Cutout */}
+              <div className="relative mx-auto w-[84%] h-[325px] sm:h-[355px]">
+                {/* Straight-sided navy frame with slanted curved top & thin gold border */}
+                <svg
+                  viewBox="0 0 320 360"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full drop-shadow-[0_22px_50px_rgba(6,18,40,0.28)]"
+                >
+                  <defs>
+                    <linearGradient id="portraitFrameBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#0f3264" />
+                      <stop offset="55%" stopColor="#082042" />
+                      <stop offset="100%" stopColor="#051329" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 1.5 358.5 L 1.5 72 Q 1.5 46 27 42 L 294 12 Q 318.5 9 318.5 34 L 318.5 358.5 Z"
+                    fill="url(#portraitFrameBg)"
+                    stroke="#d6b85a"
+                    strokeWidth="1.6"
                   />
-                  {/* Decorative dots */}
-                  <div className="absolute bottom-3 right-4 flex gap-1.5 opacity-40">
-                    {[...Array(6)].map((_, i) => (
-                      <div key={i} className="w-1 h-1 rounded-full bg-white" />
-                    ))}
-                  </div>
+                </svg>
+
+                {/* Cutout Photo: shoulders bounded inside vertical borders, head rises above slanted top */}
+                <div
+                  className="relative z-10 w-full h-full flex items-end justify-center"
+                  style={{ clipPath: "inset(-28% 2px 0px 2px)" }}
+                >
+                  <img
+                    src="/Assets/Images/Photo-cutout.png"
+                    alt="Md Ashik Alam"
+                    className="w-[99%] max-w-none h-auto object-contain object-bottom select-none"
+                  />
                 </div>
 
-                {/* Avatar — overlaps the band */}
-                <div className="flex justify-center -mt-14 px-6">
-                  <div className="relative">
-                    <motion.div
-                      className="absolute inset-0 rounded-full bg-gradient-to-br from-[#d6b85a] to-[#0b2545] blur-sm"
-                      animate={{ scale: [1, 1.08, 1] }}
-                      transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                    />
-                    <div className="relative w-28 h-28 rounded-full ring-4 ring-white dark:ring-[#071428] overflow-hidden shadow-xl">
-                      <img
-                        src="/Assets/Images/Photo.jpg"
-                        alt="Md Ashik Alam"
-                        className="w-full h-full object-cover"
-                      />
+                {/* Floating Badge 1: NIMCET AIR 1272 */}
+                <motion.div
+                  initial={{ opacity: 0, x: -16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.45, duration: 0.5 }}
+                  whileHover={{ y: -2 }}
+                  className="absolute -left-6 sm:-left-16 top-12 sm:top-14 z-30
+                    bg-white dark:bg-[#0d1d38] rounded-[20px] px-4 sm:px-5 py-3
+                    shadow-[0_14px_34px_rgba(10,35,70,0.12)] border border-[#efe9dc] dark:border-white/10
+                    flex items-center gap-3"
+                >
+                  <div className="text-center leading-none">
+                    <div className="text-[11px] font-semibold tracking-wider text-[#1f334d] dark:text-gray-300 uppercase">
+                      NIMCET
                     </div>
-                    {/* Online dot */}
-                    <span className="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#071428] flex items-center justify-center">
-                      <span className="animate-ping absolute w-3 h-3 rounded-full bg-emerald-400 opacity-75" />
-                    </span>
+                    <div className="text-[13px] font-extrabold text-[#0a2346] dark:text-white mt-0.5">
+                      AIR
+                    </div>
+                    <div className="text-[22px] font-extrabold text-[#c59b45] mt-0.5">
+                      1272
+                    </div>
                   </div>
-                </div>
+                  <LaurelTrophyIcon />
+                </motion.div>
 
-                {/* Card body */}
-                <div className="px-6 pb-6 pt-4 text-center">
-                  <h2 className="text-lg font-bold text-[#0b2545] dark:text-white">Md Ashik Alam</h2>
-                  <p className="text-xs text-[#6b7e94] dark:text-gray-400 font-medium mt-0.5">
-                    Full-Stack Software Engineer
-                  </p>
-                  <p className="text-xs text-[#6b7e94] dark:text-gray-500 mt-0.5">Mobiloitte Technologies</p>
-
-                  {/* Status pill */}
-                  <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-                    bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20
-                    text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Available for Full-Time & Remote Opportunities
+                {/* Floating Badge 2: 300+ LeetCode */}
+                <motion.div
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.55, duration: 0.5 }}
+                  whileHover={{ y: -2 }}
+                  className="absolute -right-4 sm:-right-7 bottom-8 sm:bottom-10 z-30
+                    bg-white dark:bg-[#0d1d38] rounded-[20px] px-4 py-3.5
+                    shadow-[0_14px_34px_rgba(10,35,70,0.12)] border border-[#efe9dc] dark:border-white/10
+                    flex flex-col items-center text-center min-w-[92px]"
+                >
+                  <LeetCodeBadgeIcon />
+                  <div className="text-[18px] font-extrabold text-[#0a2346] dark:text-white leading-tight mt-1">
+                    300+
                   </div>
-
-                  {/* Divider */}
-                  <div className="my-4 border-t border-gray-100 dark:border-white/5" />
-
-                  {/* Contact buttons */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <motion.a
-                      href="mailto:mdashikalam05@gmail.com"
-                      whileHover={{ scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="flex items-center justify-center gap-2 px-3 h-12 rounded-full btn-split-window text-xs font-semibold shadow-sm"
-                    >
-                      <Mail className="w-3.5 h-3.5" /> Email
-                    </motion.a>
-                    <motion.a
-                      href="tel:+918969411974"
-                      whileHover={{ scale: 1.04 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="flex items-center justify-center gap-2 px-3 h-12 rounded-full btn-split-window text-xs font-semibold shadow-sm"
-                    >
-                      <Phone className="w-3.5 h-3.5" /> Call
-                    </motion.a>
+                  <div className="text-[11.5px] font-medium text-[#3b4d63] dark:text-gray-400 leading-none mt-0.5">
+                    LeetCode
                   </div>
-
-                  {/* Social icons */}
-                  <div className="mt-3 flex justify-center gap-2.5">
-                    {[
-                      { href: "https://github.com/MdAshikAlam/", icon: Github, label: "GitHub" },
-                      { href: "https://www.linkedin.com/in/mohammadashikalam/", icon: Linkedin, label: "LinkedIn" },
-                    ].map(({ href, icon: Icon, label }) => (
-                      <motion.a
-                        key={label}
-                        href={href}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={label}
-                        whileHover={{ scale: 1.12, y: -2 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="w-9 h-9 rounded-xl flex items-center justify-center
-                          bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10
-                          text-[#0b2545] dark:text-white shadow-sm hover:shadow-md transition-all"
-                      >
-                        <Icon className="w-4 h-4" />
-                      </motion.a>
-                    ))}
-                  </div>
-                </div>
+                </motion.div>
               </div>
 
-              {/* Floating badge — NIMCET */}
+              {/* Overlapping Bottom Identity & Tech Stack Card */}
               <motion.div
-                className="absolute -left-4 top-20 bg-white dark:bg-[#0b2545] border border-gray-100 dark:border-[#1a4a8a]
-                  rounded-xl px-3 py-2 shadow-lg text-center min-w-[90px]"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.2, duration: 0.5 }}
-                whileHover={{ scale: 1.06 }}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.55 }}
+                className="relative z-20 -mt-5 mx-auto w-[96%]
+                  bg-white dark:bg-[#0d1d38] rounded-[22px] px-6 py-6
+                  shadow-[0_18px_45px_rgba(10,35,70,0.12)] border border-[#efe9dc] dark:border-white/10
+                  text-center"
               >
-                <div className="text-lg font-extrabold text-[#0b2545] dark:text-white leading-none">AIR</div>
-                <div className="text-xs font-bold text-[#d6b85a]">1272</div>
-                <div className="text-[9px] text-[#6b7e94] dark:text-gray-400 uppercase tracking-wide mt-0.5">NIMCET</div>
-              </motion.div>
-
-              {/* Floating badge — LeetCode */}
-              <motion.div
-                className="absolute -right-4 bottom-36 bg-white dark:bg-[#0b2545] border border-gray-100 dark:border-[#1a4a8a]
-                  rounded-xl px-3 py-2 shadow-lg text-center min-w-[84px]"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 1.4, duration: 0.5 }}
-                whileHover={{ scale: 1.06 }}
-              >
-                <div className="text-lg font-extrabold text-[#0b2545] dark:text-white leading-none">300+</div>
-                <div className="text-[9px] text-[#6b7e94] dark:text-gray-400 uppercase tracking-wide mt-0.5">LeetCode</div>
+                <h3 className="text-[21px] sm:text-[22px] font-bold text-[#0a2346] dark:text-white tracking-tight">
+                  Md Ashik Alam
+                </h3>
+                <p className="text-[13.5px] font-normal text-[#3b4d63] dark:text-gray-300 mt-1">
+                  Full-Stack Software Engineer
+                </p>
+                <div className="w-14 h-[1.5px] bg-[#d6b85a] mx-auto my-3.5 rounded-full" />
+                <TechStackIcons />
               </motion.div>
             </div>
           </motion.div>
-        </div>
 
-        {/* ── Scroll Indicator ── */}
-        <motion.div
-          className="flex justify-center mt-16"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.8, duration: 0.6 }}
-        >
-          <a
-            href="#about"
-            className="flex flex-col items-center gap-2 text-[#6b7e94] dark:text-gray-500 hover:text-[#0b2545] dark:hover:text-gray-300 transition-colors group"
-            aria-label="Scroll to About section"
-          >
-            <span className="text-[10px] uppercase tracking-[0.2em] font-semibold">Scroll</span>
-            <div className="relative w-6 h-10 rounded-full border-2 border-[#6b7e94] dark:border-gray-600 group-hover:border-[#0b2545] dark:group-hover:border-gray-400 transition-colors flex items-start justify-center pt-1.5">
-              <motion.div
-                className="w-1.5 h-1.5 rounded-full bg-[#0b2545] dark:bg-[#d6b85a]"
-                animate={{ y: [0, 16, 0] }}
-                transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-              />
-            </div>
-          </a>
-        </motion.div>
+        </div>
       </div>
     </header>
   );
